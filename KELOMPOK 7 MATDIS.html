@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="in">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyek Matematika Diskrit - Enkripsi RSA Manual</title>
+    
+    <!-- Import Font Keren dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Reset & Basic Styling */
+        :root {
+            --primary-color: #d94f70;
+            --secondary-color: #f4a6c1;
+            --text-color: #333;
+            --bg-light: #ffffff;
+            --bg-grey: #fce4ec;
+            --my-message-bg: #f8bbd9;
+            --their-message-bg: #ffffff;
+            --process-bg: #fce4ec;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        /* Container Utama */
+        .app-container {
+            width: 100%;
+            max-width: 900px;
+            height: 95vh;
+            max-height: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Aplikasi */
+        .app-header {
+            padding: 15px 20px;
+            background-color: var(--bg-light);
+            border-bottom: 1px solid #f4a6c1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .app-title {
+            font-family: 'Righteous', cursive;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .app-header-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .app-header button { 
+            padding: 8px 12px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            border: none;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        #logout-button { background: #d94f70; color: white; }
+        #clear-history-button { background: #f4a6c1; color: white; }
+        #toggle-process-btn { background: #d94f70; color: white; }
+
+        /* Halaman Login */
+        #login-screen {
+            padding: 40px;
+            text-align: center;
+            overflow-y: auto;
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .project-title { 
+            font-family: 'Righteous', cursive; 
+            font-size: 2.5rem; 
+            color: var(--primary-color); 
+            margin-bottom: 10px; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1); 
+        }
+        
+        .project-subtitle { 
+            font-size: 1.3rem; 
+            color: var(--secondary-color); 
+            margin-bottom: 20px; 
+        }
+        
+        .team-members { 
+            margin-top: 30px; 
+            text-align: left; 
+            max-width: 400px; 
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+        
+        .team-members h3 { 
+            text-align: center; 
+            margin-bottom: 15px; 
+            color: var(--text-color); 
+        }
+        
+        .team-members ul { 
+            list-style: none; 
+            padding: 0; 
+        }
+        
+        .team-members li { 
+            background-color: var(--bg-grey); 
+            padding: 10px; 
+            border-radius: 8px; 
+            margin-bottom: 8px; 
+            font-weight: 500; 
+        }
+        
+        #login-form { 
+            margin-top: 30px; 
+            max-width: 350px; 
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+        
+        #login-form input { 
+            width: 100%; 
+            padding: 12px 15px; 
+            margin-bottom: 15px; 
+            border: 1px solid #f4a6c1; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+        }
+        
+        #login-form button { 
+            width: 100%; 
+            padding: 12px; 
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color)); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: transform 0.2s, box-shadow 0.2s; 
+        }
+        
+        #login-form button:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
+        }
+        
+        #login-error { 
+            color: red; 
+            margin-top: 10px; 
+            height: 1.2em; 
+            font-weight: 500; 
+        }
+        
+        /* Halaman Chat */
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        #chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            background-color: var(--bg-grey);
+            overflow-y: auto;
+        }
+
+        .message-container { 
+            display: flex; 
+            flex-direction: column; 
+            margin-bottom: 15px; 
+        }
+        
+        .message-bubble { 
+            max-width: 85%; 
+            padding: 15px; 
+            border-radius: 18px; 
+            word-wrap: break-word; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+        }
+        
+        .sender-name { 
+            font-weight: bold; 
+            font-size: 0.9em; 
+            margin-bottom: 5px; 
+            color: var(--primary-color); 
+        }
+        
+        .timestamp { 
+            font-size: 0.7em; 
+            color: #888; 
+            margin-top: 5px; 
+            text-align: right; 
+        }
+
+        /* Styling untuk pesan */
+        .my-message { align-self: flex-end; }
+        .their-message { align-self: flex-start; }
+        .my-message .message-bubble { background-color: var(--my-message-bg); border-bottom-right-radius: 4px; }
+        .their-message .message-bubble { background-color: var(--their-message-bg); border-bottom-left-radius: 4px; }
+        .their-message .sender-name { color: var(--secondary-color); }
+        
+        .encryption-info { 
+            font-size: 0.8em; 
+            color: #555; 
+            margin-top: 10px; 
+            background: rgba(0,0,0,0.05); 
+            padding: 10px; 
+            border-radius: 8px; 
+            word-break: break-all; 
+        }
+        
+        .encryption-info strong { color: #333; }
+        
+        .decrypt-button, .show-process-button {
+            background: #d94f70;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 8px;
+            margin-right: 5px;
+            font-size: 0.8em;
+            transition: background-color 0.2s;
+        }
+        
+        .show-process-button {
+            background: #f4a6c1;
+        }
+        
+        .decrypt-button:hover, .show-process-button:hover {
+            opacity: 0.9;
+        }
+        
+        .decrypted-text {
+            margin-top: 8px;
+            padding: 8px;
+            background: #fce4ec;
+            border-radius: 4px;
+            border-left: 3px solid #d94f70;
+            font-style: italic;
+        }
+        
+        .chat-input-form {
+            display: flex;
+            padding: 15px;
+            background-color: var(--bg-light);
+            border-top: 1px solid #f4a6c1;
+            flex-shrink: 0;
+        }
+        
+        #message-input { 
+            flex-grow: 1; 
+            border: 1px solid #f4a6c1; 
+            border-radius: 20px; 
+            padding: 10px 15px; 
+            font-size: 1rem; 
+            margin-right: 10px; 
+            max-height: 120px;
+            resize: vertical;
+        }
+        
+        #send-button { 
+            background: var(--secondary-color); 
+            border: none; 
+            border-radius: 50%; 
+            width: 45px; 
+            height: 45px; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        
+        #send-button svg { 
+            fill: white; 
+            width: 20px; 
+            height: 20px; 
+        }
+        
+        .hidden { display: none !important; }
+        
+        /* Styling untuk representasi bit dan proses RSA */
+        .bit-representation {
+            font-family: 'Courier New', monospace;
+            font-size: 0.7em;
+            background: #f5f5f5;
+            padding: 5px;
+            border-radius: 4px;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+        
+        .process-step {
+            margin: 8px 0;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #d94f70;
+        }
+        
+        .process-title {
+            font-weight: bold;
+            color: #d94f70;
+            margin-bottom: 5px;
+        }
+
+        .char-counter {
+            font-size: 0.8em;
+            color: #666;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        /* Panel Proses Enkripsi yang Dapat Disembunyikan */
+        .process-panel {
+            background: var(--process-bg);
+            border-top: 2px solid #f4a6c1;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+        
+        .process-panel.collapsed {
+            max-height: 0;
+            padding: 0 15px;
+            overflow: hidden;
+            border-top: none;
+        }
+        
+        .process-panel h3 {
+            color: #d94f70;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .key-info {
+            background: #f8bbd9;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        
+        .process-content {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            overflow-y: auto;
+            max-height: 180px;
+        }
+        
+        .clear-process {
+            background: #d94f70;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-top: 10px;
+        }
+        
+        .user-info {
+            font-weight: 500;
+            color: var(--primary-color);
+            margin-right: 15px;
+        }
+
+        .close-process {
+            background: #d94f70;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header Aplikasi -->
+        <div class="app-header">
+            <div class="app-title">Matematika Diskrit - RSA Manual</div>
+            <div class="app-header-buttons" id="header-buttons">
+                <span class="user-info" id="user-info"></span>
+                <button id="toggle-process-btn">📊 Tampilkan Proses</button>
+                <button id="clear-history-button">🗑️ Hapus Riwayat</button>
+                <button id="logout-button">🚪 Keluar</button>
+            </div>
+        </div>
+        
+        <!-- LAYAR LOGIN -->
+        <div id="login-screen">
+            <h1 class="project-title">Matematika Diskrit</h1>
+            <h2 class="project-subtitle">Implementasi Manual Algoritma RSA</h2>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Masukkan Nama Anda" required>
+                <button type="submit">Masuk Chat</button>
+                <p id="login-error"></p>
+            </form>
+            <div class="team-members">
+                <h3>KELOMPOK 7</h3>
+                <ul>
+                    <li>MONICA TRIYUNI SINAGA</li>
+                    <li>ELLYS REBECCA SIMANJUNTAK</li>
+                    <li>WIDYA KARTINI PANGARIBUAN</li>
+                    <li>GLENSIUS RAYHANE PASARIBU</li>
+                    <li>ENDANG LYFIA SARAGIH</li>
+                    <li>LESTARI NOVIANTI SINURAT</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- LAYAR CHAT (SEMBUNYI DULU) -->
+        <div id="chat-screen" class="hidden">
+            <div class="chat-messages" id="messages-container"></div>
+            <form class="chat-input-form" id="chat-form">
+                <textarea id="message-input" placeholder="Ketik pesan amanmu di sini..." autocomplete="off" maxlength="100" rows="1"></textarea>
+                <button type="submit" id="send-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </form>
+            <div class="char-counter">
+                <span id="char-count">0</span>/100 karakter
+            </div>
+            
+            <!-- PANEL PROSES ENKRIPSI (Dapat Disembunyikan) -->
+            <div id="process-panel" class="process-panel collapsed">
+                <h3>🏗️ PROSES ENKRIPSI RSA</h3>
+                <div class="key-info">
+                    <strong>Kunci Publik:</strong> e = <span id="public-e">17</span>, n = <span id="public-n">3233</span> | 
+                    <strong>Kunci Privat:</strong> d = <span id="private-d">2753</span>, n = <span id="private-n">3233</span>
+                </div>
+                <div class="process-content" id="process-content">
+                    <p style="text-align: center; color: #666; font-style: italic;">
+                        Pilih pesan untuk melihat proses enkripsi...
+                    </p>
+                </div>
+                <div>
+                    <button id="clear-process" class="clear-process">Hapus Proses</button>
+                    <button id="close-process" class="close-process">Tutup Panel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // ================================= //
+        //  IMPLEMENTASI MANUAL RSA DENGAN ASCII //
+        // ================================= //
+
+        // Import Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            query, 
+            onSnapshot, 
+            serverTimestamp, 
+            orderBy,
+            getDocs,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        // Konfigurasi Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyALWG8uieUyr-MsOb06_o8nzluZJ6H0n5M",
+            authDomain: "project-kel-7-85a9b.firebaseapp.com",
+            projectId: "project-kel-7-85a9b",
+            storageBucket: "project-kel-7-85a9b.appspot.com",
+            messagingSenderId: "867024835337",
+            appId: "1:867024835337:web:7c8d1d190d0b10a3e339d8",
+            measurementId: "G-KN22THXXNM"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Seleksi elemen HTML
+        const loginScreen = document.getElementById('login-screen');
+        const chatScreen = document.getElementById('chat-screen');
+        const processPanel = document.getElementById('process-panel');
+        const processContent = document.getElementById('process-content');
+        const clearProcessBtn = document.getElementById('clear-process');
+        const closeProcessBtn = document.getElementById('close-process');
+        const toggleProcessBtn = document.getElementById('toggle-process-btn');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const logoutButton = document.getElementById('logout-button');
+        const clearHistoryButton = document.getElementById('clear-history-button');
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const messagesContainer = document.getElementById('messages-container');
+        const charCount = document.getElementById('char-count');
+        const userInfo = document.getElementById('user-info');
+
+        // Update elemen kunci
+        const publicE = document.getElementById('public-e');
+        const publicN = document.getElementById('public-n');
+        const privateD = document.getElementById('private-d');
+        const privateN = document.getElementById('private-n');
+
+        // Variabel global
+        let currentUsername = null;
+        let unsubscribeFromMessages = null;
+        let currentProcess = null;
+
+        // ================================= //
+        //  FUNGSI MATEMATIKA RSA MANUAL     //
+        // ================================= //
+
+        // Fungsi untuk mengecek bilangan prima
+        function isPrime(num) {
+            if (num <= 1) return false;
+            if (num <= 3) return true;
+            if (num % 2 === 0 || num % 3 === 0) return false;
+            
+            for (let i = 5; i * i <= num; i += 6) {
+                if (num % i === 0 || num % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        // Fungsi untuk mencari FPB (GCD)
+        function gcd(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        // Fungsi untuk mencari invers modulo (Extended Euclidean Algorithm)
+        function modInverse(e, phi) {
+            let m0 = phi;
+            let y = 0, x = 1;
+            
+            if (phi === 1) return 0;
+            
+            while (e > 1) {
+                let q = Math.floor(e / phi);
+                let t = phi;
+                
+                phi = e % phi;
+                e = t;
+                t = y;
+                
+                y = x - q * y;
+                x = t;
+            }
+            
+            if (x < 0) x += m0;
+            
+            return x;
+        }
+
+        // Fungsi untuk modular exponentiation (a^b mod m)
+        function modExp(base, exponent, modulus) {
+            if (modulus === 1) return 0;
+            
+            let result = 1;
+            base = base % modulus;
+            
+            while (exponent > 0) {
+                if (exponent % 2 === 1) {
+                    result = (result * base) % modulus;
+                }
+                exponent = Math.floor(exponent / 2);
+                base = (base * base) % modulus;
+            }
+            
+            return result;
+        }
+
+        // Generate kunci RSA dengan nilai n yang lebih besar untuk mendukung pesan panjang
+        function generateRSAKeys() {
+            // Pilih bilangan prima yang lebih besar untuk mendukung pesan panjang
+            const p = 101;  // Bilangan prima
+            const q = 103;  // Bilangan prima
+            
+            const n = p * q;
+            const phi = (p - 1) * (q - 1);
+            
+            // Pilih e yang relatif prima dengan phi
+            let e = 65537; // Nilai e umum dalam RSA
+            while (gcd(e, phi) !== 1) {
+                e++;
+            }
+            
+            // Hitung d (kunci privat)
+            const d = modInverse(e, phi);
+            
+            return {
+                publicKey: { e, n },
+                privateKey: { d, n },
+                p, q, phi
+            };
+        }
+
+        // Fungsi untuk membagi pesan menjadi blok-blok
+        function splitMessageIntoBlocks(message, blockSize) {
+            const blocks = [];
+            for (let i = 0; i < message.length; i += blockSize) {
+                blocks.push(message.substring(i, i + blockSize));
+            }
+            return blocks;
+        }
+
+        // Enkripsi RSA manual dengan dukungan pesan panjang
+        function rsaEncrypt(message, publicKey) {
+            const { e, n } = publicKey;
+            let encrypted = [];
+            let processSteps = [];
+            
+            // Tentukan ukuran blok berdasarkan panjang n (untuk mencegah overflow)
+            const maxBlockSize = Math.floor(Math.log2(n)) / 8;
+            const blockSize = Math.min(5, Math.floor(maxBlockSize)); // Blok 5 karakter untuk keamanan
+            
+            processSteps.push({
+                title: "🔐 INISIALISASI KUNCI",
+                content: `Kunci Publik: e = ${e}, n = ${n}`
+            });
+            
+            processSteps.push({
+                title: "📝 PESAN ASLI",
+                content: `Pesan: "${message}" (${message.length} karakter)`
+            });
+            
+            processSteps.push({
+                title: "📦 PEMBAGIAN PESAN",
+                content: `Pesan dibagi menjadi blok-blok ${blockSize} karakter:`
+            });
+
+            // Bagi pesan menjadi blok-blok
+            const blocks = splitMessageIntoBlocks(message, blockSize);
+            
+            for (let blockIndex = 0; blockIndex < blocks.length; blockIndex++) {
+                const block = blocks[blockIndex];
+                processSteps.push({
+                    title: `Blok ${blockIndex+1}/${blocks.length}`,
+                    content: `Blok: "${block}"`
+                });
+                
+                // Konversi blok ke angka (menggabungkan kode ASCII)
+                let blockNumber = 0;
+                for (let i = 0; i < block.length; i++) {
+                    const charCode = block.charCodeAt(i);
+                    blockNumber = blockNumber * 256 + charCode; // Menggunakan basis 256
+                }
+                
+                processSteps.push({
+                    title: `🔢 KONVERSI BLOK ${blockIndex+1} KE ANGKA`,
+                    content: `Blok "${block}" → ${blockNumber}`
+                });
+                
+                // Enkripsi: c = m^e mod n
+                const encryptedBlock = modExp(blockNumber, e, n);
+                encrypted.push(encryptedBlock);
+                
+                processSteps.push({
+                    title: `🔒 ENKRIPSI Blok ${blockIndex+1}`,
+                    content: `Rumus: c = m^e mod n = ${blockNumber}^${e} mod ${n} = ${encryptedBlock}`
+                });
+            }
+            
+            processSteps.push({
+                title: "🎯 HASIL ENKRIPSI",
+                content: `Teks terenkripsi (${blocks.length} blok): ${encrypted.join(', ')}`
+            });
+            
+            return {
+                encrypted: encrypted.join(','),
+                process: processSteps,
+                blockSize: blockSize
+            };
+        }
+
+        // Dekripsi RSA manual dengan dukungan pesan panjang
+        function rsaDecrypt(encryptedText, privateKey, blockSize) {
+            const { d, n } = privateKey;
+            const encryptedBlocks = encryptedText.split(',').map(Number);
+            let decrypted = '';
+            let processSteps = [];
+            
+            processSteps.push({
+                title: "🔓 INISIALISASI DEKRIPSI",
+                content: `Kunci Privat: d = ${d}, n = ${n}`
+            });
+            
+            processSteps.push({
+                title: "📨 PESAN TERENKRIPSI",
+                content: `Data: ${encryptedText} (${encryptedBlocks.length} blok)`
+            });
+
+            for (let blockIndex = 0; blockIndex < encryptedBlocks.length; blockIndex++) {
+                const encryptedBlock = encryptedBlocks[blockIndex];
+                
+                // Dekripsi: m = c^d mod n
+                const decryptedNumber = modExp(encryptedBlock, d, n);
+                
+                processSteps.push({
+                    title: `🔓 DEKRIPSI Blok ${blockIndex+1}`,
+                    content: `Rumus: m = c^d mod n = ${encryptedBlock}^${d} mod ${n} = ${decryptedNumber}`
+                });
+                
+                // Konversi angka kembali ke teks
+                let blockText = '';
+                let tempNumber = decryptedNumber;
+                
+                for (let i = 0; i < blockSize; i++) {
+                    const charCode = tempNumber % 256;
+                    blockText = String.fromCharCode(charCode) + blockText;
+                    tempNumber = Math.floor(tempNumber / 256);
+                }
+                
+                decrypted += blockText;
+                
+                processSteps.push({
+                    title: `🔢 KONVERSI BLOK ${blockIndex+1} KE TEKS`,
+                    content: `Angka ${decryptedNumber} → Blok: "${blockText}"`
+                });
+            }
+            
+            processSteps.push({
+                title: "✅ HASIL DEKRIPSI",
+                content: `Pesan asli: "${decrypted}"`
+            });
+            
+            return {
+                decrypted,
+                process: processSteps
+            };
+        }
+
+        // ================================= //
+        //  FUNGSI TAMPILAN PROSES           //
+        // ================================= //
+
+        function displayProcess(processSteps, title = "Proses Enkripsi") {
+            processContent.innerHTML = `<h4 style="color: #d94f70; text-align: center; margin-bottom: 15px;">${title}</h4>`;
+            
+            processSteps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'process-step';
+                stepElement.innerHTML = `
+                    <div class="process-title">${step.title}</div>
+                    <div>${step.content}</div>
+                `;
+                processContent.appendChild(stepElement);
+            });
+            
+            // Tampilkan panel proses
+            processPanel.classList.remove('collapsed');
+            toggleProcessBtn.textContent = '📊 Sembunyikan Proses';
+        }
+
+        function clearProcess() {
+            processContent.innerHTML = '<p style="text-align: center; color: #666; font-style: italic;">Pilih pesan untuk melihat proses enkripsi...</p>';
+            currentProcess = null;
+        }
+
+        function toggleProcessPanel() {
+            if (processPanel.classList.contains('collapsed')) {
+                // Jika panel sedang tertutup, buka panel
+                processPanel.classList.remove('collapsed');
+                toggleProcessBtn.textContent = '📊 Sembunyikan Proses';
+            } else {
+                // Jika panel sedang terbuka, tutup panel
+                processPanel.classList.add('collapsed');
+                toggleProcessBtn.textContent = '📊 Tampilkan Proses';
+            }
+        }
+
+        function closeProcessPanel() {
+            processPanel.classList.add('collapsed');
+            toggleProcessBtn.textContent = '📊 Tampilkan Proses';
+        }
+
+        // ================================= //
+        //  INISIALISASI KUNCI RSA           //
+        // ================================= //
+        
+        const rsaKeys = generateRSAKeys();
+
+        // Update tampilan kunci
+        publicE.textContent = rsaKeys.publicKey.e;
+        publicN.textContent = rsaKeys.publicKey.n;
+        privateD.textContent = rsaKeys.privateKey.d;
+        privateN.textContent = rsaKeys.privateKey.n;
+
+        // ================================= //
+        //  LOGIKA APLIKASI CHAT             //
+        // ================================= //
+
+        const chatRoomId = "kelompok-7-matdis-rsa-manual";
+        const messagesRef = collection(db, "chats", chatRoomId, "messages");
+
+        // Login - Sekarang hanya butuh nama
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+
+            if (username) {
+                try {
+                    // Sign in anonymously to Firebase
+                    await signInAnonymously(auth);
+                    
+                    currentUsername = username;
+                    loginScreen.classList.add('hidden');
+                    chatScreen.classList.remove('hidden');
+                    userInfo.textContent = `Chat sebagai: ${currentUsername}`;
+                    loginError.textContent = '';
+                    
+                    // Mulai mendengarkan pesan
+                    listenToMessages();
+                } catch (error) {
+                    console.error("Firebase Auth Error:", error);
+                    loginError.textContent = 'Gagal terhubung. Cek koneksi internet!';
+                }
+            } else {
+                loginError.textContent = 'Masukkan nama Anda!';
+            }
+        });
+
+        // Logout
+        logoutButton.addEventListener('click', () => {
+            if (unsubscribeFromMessages) {
+                unsubscribeFromMessages(); 
+            }
+            currentUsername = null;
+            chatScreen.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            document.getElementById('username').value = '';
+            messagesContainer.innerHTML = '';
+            userInfo.textContent = '';
+            clearProcess();
+            closeProcessPanel();
+        });
+
+        // Hapus riwayat
+        clearHistoryButton.addEventListener('click', async () => {
+            if (confirm('Hapus semua riwayat chat?')) {
+                try {
+                    const querySnapshot = await getDocs(messagesRef);
+                    const batch = writeBatch(db);
+                    
+                    querySnapshot.forEach((doc) => {
+                        batch.delete(doc.ref);
+                    });
+                    
+                    await batch.commit();
+                } catch (error) {
+                    console.error("Error clearing chat history:", error);
+                }
+            }
+        });
+
+        // Hapus proses
+        clearProcessBtn.addEventListener('click', clearProcess);
+
+        // Toggle panel proses
+        toggleProcessBtn.addEventListener('click', toggleProcessPanel);
+
+        // Tutup panel proses
+        closeProcessBtn.addEventListener('click', closeProcessPanel);
+
+        // Update karakter counter
+        messageInput.addEventListener('input', () => {
+            const count = messageInput.value.length;
+            charCount.textContent = count;
+            
+            // Ubah warna jika mendekati batas
+            if (count > 90) {
+                charCount.style.color = 'red';
+            } else if (count > 70) {
+                charCount.style.color = 'orange';
+            } else {
+                charCount.style.color = '#666';
+            }
+            
+            // Auto-resize textarea
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+        });
+
+        // Kirim pesan
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const messageText = messageInput.value.trim();
+
+            if (messageText && currentUsername) {
+                // Enkripsi pesan menggunakan RSA manual
+                const encryptionResult = rsaEncrypt(messageText, rsaKeys.publicKey);
+                
+                try {
+                    await addDoc(messagesRef, {
+                        sender: currentUsername,
+                        encryptedText: encryptionResult.encrypted,
+                        originalMessage: messageText,
+                        blockSize: encryptionResult.blockSize,
+                        processSteps: encryptionResult.process, // Simpan proses untuk ditampilkan nanti
+                        timestamp: new Date().toLocaleString('id-ID', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric'
+                        }),
+                        createdAt: serverTimestamp()
+                    });
+                    messageInput.value = '';
+                    charCount.textContent = '0';
+                    charCount.style.color = '#666';
+                    messageInput.style.height = 'auto';
+                } catch (error) {
+                    console.error("Error sending message: ", error);
+                    alert('Gagal mengirim pesan!');
+                }
+            }
+        });
+
+        // Dengarkan pesan
+        function listenToMessages() {
+            const q = query(messagesRef, orderBy('createdAt'));
+
+            unsubscribeFromMessages = onSnapshot(q, (querySnapshot) => {
+                messagesContainer.innerHTML = ''; 
+                querySnapshot.forEach((doc) => {
+                    const messageData = doc.data();
+                    displayMessage(messageData);
+                });
+                // Scroll ke bawah untuk melihat pesan terbaru
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, (error) => {
+                console.error("Error listening to messages:", error);
+                loginError.textContent = 'Gagal memuat pesan. Cek koneksi internet!';
+            });
+        }
+
+        // Tampilkan pesan
+        function displayMessage(data) {
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'message-container';
+            const messageWrapper = document.createElement('div');
+            const isMyMessage = data.sender === currentUsername;
+            messageWrapper.className = isMyMessage ? 'my-message' : 'their-message';
+            
+            messageWrapper.innerHTML = `
+                <div class="message-bubble">
+                    <div class="sender-name">${isMyMessage ? 'Anda' : data.sender}</div>
+                    
+                    <div class="encrypted-message">
+                        <p><strong>Pesan Terenkripsi (Blok Angka):</strong></p>
+                        <div class="bit-representation">${data.encryptedText}</div>
+                    </div>
+                    
+                    <button class="show-process-button" data-process='${JSON.stringify(data.processSteps || [])}'>
+                        🔍 Lihat Proses Enkripsi
+                    </button>
+                    
+                    <button class="decrypt-button" data-encrypted="${data.encryptedText}" data-blocksize="${data.blockSize || 1}">
+                        🔓 Tampilkan Pesan Asli
+                    </button>
+                    
+                    
+                    <div class="decrypted-text" style="display: none;"></div>
+                    
+                    <div class="timestamp">${data.timestamp || 'Waktu tidak tersedia'}</div>
+                </div>
+            `;
+            
+            messageContainer.appendChild(messageWrapper);
+            messagesContainer.appendChild(messageContainer);
+            
+            // Tombol lihat proses enkripsi
+            const showProcessButton = messageContainer.querySelector('.show-process-button');
+            showProcessButton.addEventListener('click', () => {
+                const processSteps = JSON.parse(showProcessButton.getAttribute('data-process'));
+                if (processSteps && processSteps.length > 0) {
+                    displayProcess(processSteps, "🔐 PROSES ENKRIPSI RSA");
+                } else {
+                    // Jika tidak ada proses yang disimpan, hitung ulang
+                    const encryptionResult = rsaEncrypt(data.originalMessage, rsaKeys.publicKey);
+                    displayProcess(encryptionResult.process, "🔐 PROSES ENKRIPSI RSA");
+                }
+            });
+            
+            // Tombol dekripsi
+            const decryptButton = messageContainer.querySelector('.decrypt-button');
+            const decryptedText = messageContainer.querySelector('.decrypted-text');
+            
+            decryptButton.addEventListener('click', () => {
+                const encryptedText = decryptButton.getAttribute('data-encrypted');
+                const blockSize = parseInt(decryptButton.getAttribute('data-blocksize'));
+                const decryptionResult = rsaDecrypt(encryptedText, rsaKeys.privateKey, blockSize);
+                
+                if (decryptedText.style.display === 'none') {
+                    decryptedText.innerHTML = `<strong>Pesan Asli:</strong> ${decryptionResult.decrypted}`;
+                    decryptedText.style.display = 'block';
+                    decryptButton.textContent = '🙈 Sembunyikan Pesan';
+                } else {
+                    decryptedText.style.display = 'none';
+                    decryptButton.textContent = '🔓 Tampilkan Pesan Asli';
+                }
+            });
+        }
+
+        console.log('=== IMPLEMENTASI RSA MANUAL ===');
+        console.log('Kunci Publik (e, n):', rsaKeys.publicKey);
+        console.log('Kunci Privat (d, n):', rsaKeys.privateKey);
+    </script>
+</body>
+</html>
